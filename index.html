@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sigma_Trees Games</title>
+<style>
+/* ================= THEMES ================= */
+:root{
+  --bg:#0f1220; --bg2:#171b30; --card:#1e2340; --text:#eef0ff; --muted:#9aa0c7;
+  --accent:#7c5cff; --accent2:#00d4ff; --border:#2c3358; --radius:14px;
+  --font: 'Segoe UI', system-ui, sans-serif; --glow: 0 0 0 transparent; --bgimg: none;
+}
+[data-theme="cyber"]{--bg:#05010f;--bg2:#0b0420;--card:#10062b;--text:#e8fbff;--muted:#7fe9ff;--accent:#ff2bd6;--accent2:#00f0ff;--border:#3a0f6b;--font:'Courier New',monospace;--glow:0 0 12px #ff2bd6aa;
+  --bgimg:linear-gradient(rgba(0,240,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,43,214,.06) 1px,transparent 1px);}
+[data-theme="scifi"]{--bg:#02060d;--bg2:#07121f;--card:#0a1b2e;--text:#d9f2ff;--muted:#6fb2d6;--accent:#2de2ff;--accent2:#7dffb0;--border:#12405f;--font:'Trebuchet MS',sans-serif;--glow:0 0 14px #2de2ff77;
+  --bgimg:radial-gradient(circle at 20% 20%,#0d3a5a55,transparent 40%),radial-gradient(circle at 80% 70%,#0b5a4a44,transparent 45%);}
+[data-theme="chess"]{--bg:#2b2118;--bg2:#3a2d20;--card:#f0d9b5;--text:#2a1d10;--muted:#6b4f33;--accent:#b58863;--accent2:#769656;--border:#7a5a3a;
+  --bgimg:conic-gradient(#b58863 25%,#f0d9b5 0 50%,#b58863 0 75%,#f0d9b5 0);}
+[data-theme="midnight"]{--bg:#0a0a0a;--bg2:#141414;--card:#1b1b1b;--text:#f2f2f2;--muted:#8d8d8d;--accent:#ffffff;--accent2:#bbbbbb;--border:#2a2a2a;}
+[data-theme="sunset"]{--bg:#2a0f2e;--bg2:#4a1942;--card:#5c2250;--text:#fff1e6;--muted:#ffc2a1;--accent:#ff7a45;--accent2:#ffd166;--border:#8a3a6a;--bgimg:linear-gradient(180deg,#ff7a4522,#7a2a8a33);}
+[data-theme="forest"]{--bg:#0d1f14;--bg2:#143021;--card:#1b3d2a;--text:#e7f7ea;--muted:#9bd0a8;--accent:#4ade80;--accent2:#a3e635;--border:#2f6a47;}
+[data-theme="ocean"]{--bg:#05182b;--bg2:#08304f;--card:#0b3d63;--text:#e6f6ff;--muted:#8ccbea;--accent:#22b8ff;--accent2:#5eead4;--border:#14608f;}
+[data-theme="arcade"]{--bg:#12002b;--bg2:#1f0045;--card:#2a0a5c;--text:#fff8d6;--muted:#ffd23f;--accent:#ff4d4d;--accent2:#ffd23f;--border:#5a2aa8;--font:'Courier New',monospace;--glow:0 0 10px #ffd23f66;}
+[data-theme="lava"]{--bg:#140403;--bg2:#2a0a06;--card:#3a100a;--text:#ffeee6;--muted:#ff9b7a;--accent:#ff3d00;--accent2:#ffab00;--border:#7a2412;--glow:0 0 12px #ff3d0066;}
+[data-theme="candy"]{--bg:#fff0f7;--bg2:#ffe0ef;--card:#ffffff;--text:#4a1a3a;--muted:#a0507f;--accent:#ff4fa3;--accent2:#7c5cff;--border:#ffc2de;}
+
+/* ================= BASE ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);background-image:var(--bgimg);color:var(--text);transition:background .3s,color .3s;min-height:100vh}
+[data-theme="cyber"] body{background-size:32px 32px}
+[data-theme="chess"] body{background-size:80px 80px;background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit;font-size:1rem}
+header{position:sticky;top:0;z-index:20;background:var(--bg2);border-bottom:2px solid var(--border);box-shadow:var(--glow)}
+.bar{max-width:1200px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:1.5rem;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
+.logo small{font-size:.7rem;-webkit-text-fill-color:var(--muted);margin-left:6px}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button,.btn{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s}
+nav button:hover,.btn:hover{border-color:var(--accent);box-shadow:var(--glow);transform:translateY(-1px)}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme="midnight"] nav button.active,[data-theme="midnight"] .chip.on,[data-theme="midnight"] .play{color:#000}
+select{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 10px;border-radius:10px}
+main{max-width:1200px;margin:auto;padding:18px 16px 60px}
+.view{display:none}.view.active{display:block}
+.hero{text-align:center;padding:26px 10px 10px}
+.hero h1{font-size:clamp(2rem,6vw,3.6rem);font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin-top:8px}
+[data-theme="chess"] .hero h1{background:none;-webkit-text-fill-color:#f0d9b5;text-shadow:2px 2px 0 #000}
+[data-theme="chess"] .hero p{color:#f0d9b5}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 14px}
+.tools input[type=search]{flex:1;min-width:200px;background:var(--card);color:var(--text);border:1px solid var(--border);padding:11px 14px;border-radius:10px;outline:none}
+.tools input:focus{border-color:var(--accent);box-shadow:var(--glow)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.9rem}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:.18s;position:relative}
+.card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:var(--glow),0 8px 22px #0006}
+.thumb{height:110px;display:grid;place-items:center;font-size:3rem}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:1.05rem}
+.card .tag{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.card p{font-size:.85rem;color:var(--muted);flex:1}
+.play{width:100%;margin-top:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:0;padding:9px;border-radius:9px;cursor:pointer;font-weight:700}
+.fav{position:absolute;top:8px;right:8px;background:#0008;border:0;color:#fff;font-size:1.1rem;border-radius:50%;width:32px;height:32px;cursor:pointer}
+.fav.on{color:#ffd23f}
+.empty{text-align:center;color:var(--muted);padding:40px}
+
+/* ================= IN-SITE PLAYER ================= */
+.player{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:18px}
+.player.open{display:flex}
+.stage{display:flex;flex-direction:column;width:min(1200px,100%);height:min(86vh,820px);background:var(--bg2);border:2px solid var(--accent);border-radius:var(--radius);overflow:hidden;box-shadow:var(--glow),0 20px 60px #000a}
+.stage.max{position:fixed;inset:0;width:100%;height:100%;border-radius:0;border:0;z-index:101}
+.stage:fullscreen{width:100vw;height:100vh;border-radius:0;border:0}
+.pbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.pbar .title{font-weight:800;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+.pbtn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:.9rem;text-decoration:none;display:inline-block}
+.pbtn:hover{border-color:var(--accent)}
+.pbtn.red:hover{border-color:#ff4d4d;color:#ff4d4d}
+.pframe{position:relative;flex:1;background:#000}
+.pframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#ccc;padding:24px;pointer-events:none;background:#000}
+.loading.hide{display:none}
+.loading b{display:block;font-size:1.2rem;margin-bottom:6px}
+.hint{padding:6px 12px;font-size:.78rem;color:var(--muted);background:var(--bg2);border-top:1px solid var(--border)}
+
+/* ================= BROWSER ================= */
+.browser{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--glow)}
+.tabs{display:flex;gap:4px;background:var(--bg2);padding:8px 8px 0;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px 10px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;white-space:nowrap;max-width:200px;font-size:.85rem}
+.tab.on{background:var(--card);color:var(--text)}
+.tab .t{overflow:hidden;text-overflow:ellipsis}
+.tab b{opacity:.6}.tab b:hover{opacity:1}
+.newtab{padding:6px 12px;cursor:pointer;color:var(--muted)}
+.addr{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--border)}
+.addr input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:9px 12px;border-radius:99px;outline:none}
+.addr input:focus{border-color:var(--accent)}
+.frameWrap{position:relative;height:68vh;min-height:420px;background:#fff}
+.frameWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+.frameWrap iframe.on{display:block}
+.start{position:absolute;inset:0;background:var(--bg);display:none;padding:30px;overflow:auto}
+.start.on{display:block}
+.start h2{margin-bottom:14px}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.quick a{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer}
+.quick a:hover{border-color:var(--accent)}
+.quick a div{font-size:1.8rem}
+.note{padding:10px 14px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--border);background:var(--bg2)}
+
+/* ================= THEMES PAGE ================= */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.theme{border:2px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;background:var(--card);text-align:center}
+.theme:hover,.theme.on{border-color:var(--accent);box-shadow:var(--glow)}
+.swatch{height:44px;border-radius:8px;margin-bottom:8px}
+h2.sec{margin:6px 0 14px}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:.85rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent);color:#fff;padding:10px 18px;border-radius:99px;transition:.3s;z-index:200}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){nav{margin-left:0;width:100%;overflow-x:auto}.player{padding:0}.stage{height:100%;border-radius:0}.pbar .title{max-width:100%;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo" onclick="show('home')">🌲 Sigma_Trees<small>games</small></div>
+    <nav>
+      <button data-v="home" class="active">🎮 Games</button>
+      <button data-v="favs">⭐ Favorites</button>
+      <button data-v="browser">🌐 Browser</button>
+      <button data-v="themes">🎨 Themes</button>
+    </nav>
+    <select id="quickTheme" title="Quick theme"></select>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="view active">
+    <div class="hero"><h1>Sigma_Trees Games</h1><p id="count"></p></div>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search games…">
+      <button class="btn" id="randomBtn">🎲 Random game</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="favs" class="view">
+    <h2 class="sec">⭐ Your favorites</h2>
+    <div class="grid" id="favGrid"></div>
+  </section>
+
+  <section id="browser" class="view">
+    <h2 class="sec">🌐 Sigma Browser</h2>
+    <div class="browser" id="browserBox">
+      <div class="tabs" id="tabs"></div>
+      <div class="addr">
+        <button class="pbtn" id="bHome" title="Start page">🏠</button>
+        <button class="pbtn" id="bReload" title="Reload">⟳</button>
+        <input id="url" placeholder="Type a website or search and press Enter">
+        <button class="pbtn" id="bGo">Go</button>
+        <button class="pbtn" id="bFull" title="Full screen">⛶</button>
+        <a class="pbtn" id="bOpen" target="_blank" rel="noopener" title="Open this page in a normal tab">↗</a>
+      </div>
+      <div class="frameWrap" id="frameWrap"></div>
+      <div class="note">Pages load inside this box. A few websites (Google, YouTube and some others) tell browsers not to show them inside other sites, so they stay blank here. Use ↗ for those.</div>
+    </div>
+  </section>
+
+  <section id="themes" class="view">
+    <h2 class="sec">🎨 Pick a theme</h2>
+    <div class="themes" id="themeGrid"></div>
+  </section>
+</main>
+
+<!-- GAME PLAYER (runs the game inside the site) -->
+<div class="player" id="player">
+  <div class="stage" id="stage">
+    <div class="pbar">
+      <span class="title" id="pTitle">Game</span>
+      <button class="pbtn" id="pFav" title="Favorite">☆</button>
+      <button class="pbtn" id="pReload">⟳ Reload</button>
+      <button class="pbtn" id="pFull">⛶ Full screen</button>
+      <a class="pbtn" id="pOpen" target="_blank" rel="noopener">↗ New tab</a>
+      <button class="pbtn red" id="pClose">✕ Close</button>
+    </div>
+    <div class="pframe">
+      <iframe id="pFrame" allow="fullscreen; autoplay; gamepad; clipboard-write; microphone" allowfullscreen referrerpolicy="no-referrer"></iframe>
+      <div class="loading" id="pLoad"><div><b>Loading game…</b>If this stays blank, the game's website doesn't allow embedding. Press ↗ New tab.</div></div>
+    </div>
+    <div class="hint">Click inside the game to focus it. Esc leaves full screen.</div>
+  </div>
+</div>
+<footer>Sigma_Trees Games · Games belong to their creators and load from their own websites · Made for fun 🌲</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const gs = q => 'https://www.crazygames.com/search/' + encodeURIComponent(q);
+
+// cat: io | single | arcade | puzzle | classic | shooter     s:1 = opens a search page (not a direct game link)
+const GAMES = [
+  {n:'click me',          e:'🕳️', cat:'io',      u:'https://hole.io',                    d:'Swallow the city with your growing hole.'},
+  {n:'Hole.io (holeio.com)',e:'⚫',cat:'io',      u:'https://holeio.com/',                d:'The other Hole.io site. Eat everything.'},
+  {n:'Slither.io',        e:'🐍', cat:'io',      u:'https://slither.io',                 d:'Grow the longest snake. Do not crash.'},
+  {n:'Paper.io',          e:'📄', cat:'io',      u:'https://paper-io.com',               d:'Capture territory and avoid getting cut.'},
+  {n:'Agar.io',           e:'🟢', cat:'io',      u:'https://agar.io',                    d:'Eat cells, split, and become the biggest.'},
+  {n:'Diep.io',           e:'🔫', cat:'io',      u:'https://diep.io',                    d:'Tank battles with endless upgrades.'},
+  {n:'Mope.io',           e:'🐭', cat:'io',      u:'https://mope.io',                    d:'Start tiny, eat, evolve into a huge animal.'},
+  {n:'Moomoo.io',         e:'🪓', cat:'io',      u:'https://moomoo.io',                  d:'Survive, gather, build and fight.'},
+  {n:'Zombs.io',          e:'🧟', cat:'io',      u:'https://zombs.io',                   d:'Build a base and survive zombie waves.'},
+  {n:'Krunker.io',        e:'🎯', cat:'shooter', u:'https://krunker.io',                 d:'Fast pixel-style first-person shooter.'},
+  {n:'Shell Shockers',    e:'🥚', cat:'shooter', u:'https://shellshock.io',              d:'Egg-based multiplayer shooter.'},
+  {n:'1v1.LOL',           e:'🏗️', cat:'shooter', u:'https://1v1.lol',                    d:'Build and shoot battles.'},
+  {n:'Zombs Royale',      e:'🪂', cat:'shooter', u:'https://zombsroyale.io',             d:'2D battle royale.'},
+  {n:'Venge.io',          e:'💥', cat:'shooter', u:'https://venge.io',                   d:'Hero-based online FPS.'},
+  {n:'Smash Karts',       e:'🏎️', cat:'io',      u:'https://smashkarts.io',              d:'Kart racing with power-ups and chaos.'},
+  {n:'Wormate.io',        e:'🪱', cat:'io',      u:'https://wormate.io',                 d:'Colorful snake-style survival.'},
+  {n:'Bonk.io',           e:'⚪', cat:'io',      u:'https://bonk.io',                    d:'Physics-based multiplayer ball game.'},
+  {n:'Skribbl.io',        e:'✏️', cat:'io',      u:'https://skribbl.io',                 d:'Draw and guess with friends.'},
+  {n:'Doodle Jump',       e:'🦘', cat:'single',  u:gs('doodle jump'),  s:1,              d:'Jump higher and higher (search page).'},
+  {n:'Dino Game',         e:'🦖', cat:'single',  u:'https://chromedino.com',             d:'The classic offline dinosaur runner.'},
+  {n:'Ragdoll Archers',   e:'🏹', cat:'single',  u:gs('ragdoll archers'), s:1,           d:'Ragdoll bow duels (search page).'},
+  {n:'Bob the Robber',    e:'🦹', cat:'single',  u:gs('bob the robber'), s:1,            d:'Stealth puzzle levels (search page).'},
+  {n:'2048',              e:'🔢', cat:'puzzle',  u:'https://play2048.co',                d:'Slide and merge tiles to reach 2048.'},
+  {n:'Hextris',           e:'⬢',  cat:'puzzle',  u:'https://hextris.io',                 d:'Fast hexagon block puzzle.'},
+  {n:'Wordle',            e:'🔤', cat:'puzzle',  u:'https://www.nytimes.com/games/wordle/index.html', d:'Guess the five-letter word.'},
+  {n:'Sudoku',            e:'🧮', cat:'puzzle',  u:'https://sudoku.com',                 d:'Classic number logic puzzle.'},
+  {n:'Minesweeper',       e:'💣', cat:'puzzle',  u:'https://minesweeper.online',         d:'Find the mines without exploding.'},
+  {n:'Little Alchemy 2',  e:'⚗️', cat:'puzzle',  u:'https://littlealchemy2.com',         d:'Combine elements to discover new ones.'},
+  {n:'Tetris',            e:'🧱', cat:'classic', u:'https://tetris.com/play-tetris',     d:'The legendary falling blocks.'},
+  {n:'Lichess Chess',     e:'♟️', cat:'classic', u:'https://lichess.org',                d:'Free online chess, no ads.'},
+  {n:'Cookie Clicker',    e:'🍪', cat:'single',  u:'https://orteil.dashnet.org/cookieclicker/', d:'Click cookies, build an empire.'},
+  {n:'Slope',             e:'🔻', cat:'single',  u:gs('slope game'), s:1,                d:'Roll down a neon slope (search page).'},
+  {n:'Run 3',             e:'🏃', cat:'single',  u:gs('run 3'), s:1,                     d:'Run through space tunnels (search page).'},
+  {n:'Flappy Bird',       e:'🐤', cat:'single',  u:gs('flappy bird'), s:1,               d:'Tap to flap through pipes (search page).'},
+  {n:'Snake',             e:'🟩', cat:'arcade',  u:gs('snake'), s:1,                     d:'Classic snake game (search page).'},
+  {n:'Basket Random',     e:'🏀', cat:'arcade',  u:gs('basket random'), s:1,             d:'Silly physics basketball (search page).'},
+  {n:'Moto X3M',          e:'🏍️', cat:'arcade',  u:gs('moto x3m'), s:1,                  d:'Bike stunt courses (search page).'},
+  {n:'Pac-Man style',     e:'🟡', cat:'arcade',  u:gs('pacman'), s:1,                    d:'Maze chomping fun (search page).'},
+  {n:'Fireboy & Watergirl',e:'🔥',cat:'puzzle',  u:gs('fireboy and watergirl'), s:1,      d:'Co-op temple puzzles (search page).'},
+  {n:'Geometry Dash style',e:'🔷',cat:'arcade',  u:gs('geometry dash'), s:1,             d:'Rhythm platforming (search page).'},
+  {n:'Stickman Hook',     e:'🕸️', cat:'single',  u:gs('stickman hook'), s:1,             d:'Swing like a spider (search page).'},
+  {n:'Subway Surfers',    e:'🚇', cat:'single',  u:gs('subway surfers'), s:1,            d:'Endless runner (search page).'}
+];
+const CATS = {all:'All', io:'.io games', single:'Single player', shooter:'Shooters', puzzle:'Puzzle', classic:'Classics', arcade:'Arcade'};
+const THEMES = [
+  {id:'default', name:'Default Purple', sw:'linear-gradient(90deg,#7c5cff,#00d4ff)'},
+  {id:'cyber',   name:'Cyber',          sw:'linear-gradient(90deg,#ff2bd6,#00f0ff)'},
+  {id:'scifi',   name:'Sci-Fi',         sw:'linear-gradient(90deg,#2de2ff,#7dffb0)'},
+  {id:'chess',   name:'Chess Board',    sw:'conic-gradient(#b58863 25%,#f0d9b5 0 50%,#b58863 0 75%,#f0d9b5 0) 0 0/24px 24px'},
+  {id:'midnight',name:'Midnight',       sw:'linear-gradient(90deg,#111,#555)'},
+  {id:'sunset',  name:'Sunset',         sw:'linear-gradient(90deg,#ff7a45,#7a2a8a)'},
+  {id:'forest',  name:'Forest',         sw:'linear-gradient(90deg,#4ade80,#143021)'},
+  {id:'ocean',   name:'Ocean',          sw:'linear-gradient(90deg,#22b8ff,#5eead4)'},
+  {id:'arcade',  name:'Retro Arcade',   sw:'linear-gradient(90deg,#ff4d4d,#ffd23f)'},
+  {id:'lava',    name:'Lava',           sw:'linear-gradient(90deg,#ff3d00,#ffab00)'},
+  {id:'candy',   name:'Candy',          sw:'linear-gradient(90deg,#ff4fa3,#7c5cff)'}
+];
+const COLORS = ['#7c5cff44','#00d4ff44','#ff4fa344','#4ade8044','#ffab0044','#ff3d0044','#22b8ff44','#a3e63544'];
+
+const store = {
+  get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+let favs = store.get('st_favs', []), cat = 'all', current = null;
+
+/* ============ FULLSCREEN HELPER ============ */
+function toggleFull(el){
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if(fsEl){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); el.classList.remove('max'); return; }
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(req){ try{ const p = req.call(el); if(p && p.catch) p.catch(()=>el.classList.add('max')); return; }catch(e){} }
+  el.classList.toggle('max');   // fallback (iPhone etc.): fills the whole screen with CSS
+}
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement) document.querySelectorAll('.max').forEach(x=>x.classList.remove('max')) });
+
+/* ============ VIEWS ============ */
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  if(v==='favs') renderFavs();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ============ GAME PLAYER ============ */
+let loadTimer;
+function playGame(g){
+  current = g;
+  $('#pTitle').textContent = g.e + '  ' + (g.n==='click me' ? 'click me (Hole.io)' : g.n);
+  $('#pOpen').href = g.u;
+  $('#pLoad').classList.remove('hide');
+  $('#pLoad').innerHTML = '<div><b>Loading ' + g.n + '…</b>' + (g.s ? 'This one is a search page. Pick a game from the results.' : 'If this stays blank, the game\'s website blocks embedding. Press ↗ New tab.') + '</div>';
+  const f = $('#pFrame');
+  f.src = 'about:blank';
+  setTimeout(()=>{ f.src = g.u; }, 30);
+  f.onload = ()=>{ $('#pLoad').classList.add('hide'); };
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(()=>{ $('#pLoad').classList.add('hide'); }, 12000);
+  updatePFav();
+  $('#player').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closePlayer(){
+  if(document.fullscreenElement) document.exitFullscreen();
+  $('#stage').classList.remove('max');
+  $('#pFrame').src = 'about:blank';
+  $('#player').classList.remove('open');
+  document.body.style.overflow = '';
+  clearTimeout(loadTimer);
+}
+function updatePFav(){ if(current) $('#pFav').textContent = favs.includes(current.n) ? '★' : '☆'; }
+$('#pClose').onclick = closePlayer;
+$('#pReload').onclick = ()=>{ if(current){ $('#pLoad').classList.remove('hide'); $('#pFrame').src = current.u; } };
+$('#pFull').onclick = ()=>toggleFull($('#stage'));
+$('#pFav').onclick = ()=>{ if(current){ toggleFav(current.n); updatePFav(); } };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#player').classList.contains('open') && !document.fullscreenElement) closePlayer(); });
+
+/* ============ CARDS ============ */
+function toggleFav(n){
+  favs = favs.includes(n) ? favs.filter(x=>x!==n) : [...favs,n];
+  store.set('st_favs',favs); renderGames();
+  if($('#favs').classList.contains('active')) renderFavs();
+}
+function cardHTML(g,i){
+  const isFav = favs.includes(g.n);
+  return `<div class="card">
+    <button class="fav ${isFav?'on':''}" data-fav="${GAMES.indexOf(g)}" title="Favorite">${isFav?'★':'☆'}</button>
+    <div class="thumb" style="background:linear-gradient(135deg,${COLORS[i%COLORS.length]},transparent)">${g.e}</div>
+    <div class="body"><span class="tag">${CATS[g.cat]}</span><h3>${g.n}</h3><p>${g.d}</p>
+    <button class="play" data-play="${GAMES.indexOf(g)}">▶ Play here</button></div></div>`;
+}
+function bindCards(root){
+  root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>toggleFav(GAMES[+b.dataset.fav].n));
+  root.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playGame(GAMES[+b.dataset.play]));
+}
+function renderChips(){
+  $('#chips').innerHTML = Object.entries(CATS).map(([k,v])=>`<button class="chip ${k===cat?'on':''}" data-c="${k}">${v}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{cat=c.dataset.c;renderChips();renderGames()});
+}
+function renderGames(){
+  const q = $('#search').value.trim().toLowerCase();
+  const list = GAMES.filter(g=>(cat==='all'||g.cat===cat) && (g.n.toLowerCase().includes(q)||g.d.toLowerCase().includes(q)));
+  $('#grid').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">No games found 😢</div>';
+  $('#count').textContent = `${GAMES.length} games · ${THEMES.length} themes · play right here, no new tabs`;
+  bindCards($('#grid'));
+}
+function renderFavs(){
+  const list = GAMES.filter(g=>favs.includes(g.n));
+  $('#favGrid').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">No favorites yet. Tap ☆ on any game.</div>';
+  bindCards($('#favGrid'));
+}
+$('#search').oninput = renderGames;
+$('#randomBtn').onclick = ()=>{ const g = GAMES.filter(x=>!x.s); playGame(g[Math.floor(Math.random()*g.length)]); };
+
+/* ============ THEMES ============ */
+function setTheme(id){
+  if(id==='default') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',id);
+  store.set('st_theme',id); $('#quickTheme').value = id;
+  document.querySelectorAll('.theme').forEach(t=>t.classList.toggle('on',t.dataset.t===id));
+}
+function renderThemes(){
+  $('#themeGrid').innerHTML = THEMES.map(t=>`<div class="theme" data-t="${t.id}"><div class="swatch" style="background:${t.sw}"></div><b>${t.name}</b></div>`).join('');
+  $('#themeGrid').querySelectorAll('.theme').forEach(t=>t.onclick=()=>{setTheme(t.dataset.t);toast(t.querySelector('b').textContent+' theme on')});
+  $('#quickTheme').innerHTML = THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+  $('#quickTheme').onchange = e=>setTheme(e.target.value);
+}
+
+/* ============ BROWSER ============ */
+const QUICK = [
+  ['📖','Wikipedia','https://en.wikipedia.org'],['♟️','Lichess','https://lichess.org'],['🕳️','Hole.io','https://hole.io'],
+  ['🐍','Slither','https://slither.io'],['🔢','2048','https://play2048.co'],['🦖','Dino','https://chromedino.com'],
+  ['⬢','Hextris','https://hextris.io'],['🍪','Cookie Clicker','https://orteil.dashnet.org/cookieclicker/']
+];
+let tabs = [], activeTab = 0;
+
+function normalize(v){
+  v = v.trim(); if(!v) return '';
+  if(/^https?:\/\//i.test(v)) return v;
+  if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)) return 'https://' + v;
+  return 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(v);   // plain words -> Wikipedia search
+}
+function newTab(url){
+  const frame = document.createElement('iframe');
+  frame.allow = 'fullscreen; autoplay; gamepad; clipboard-write';
+  frame.setAttribute('allowfullscreen','');
+  frame.setAttribute('referrerpolicy','no-referrer');
+  const start = document.createElement('div'); start.className = 'start';
+  start.innerHTML = '<h2>🌲 New Tab</h2><div class="quick">' + QUICK.map(q=>`<a data-u="${q[2]}"><div>${q[0]}</div>${q[1]}</a>`).join('') + '</div><p style="margin-top:18px;color:var(--muted)">Type a website in the bar above, or type words to search Wikipedia.</p>';
+  start.querySelectorAll('a').forEach(a=>a.onclick=()=>navigate(a.dataset.u));
+  $('#frameWrap').append(frame,start);
+  tabs.push({frame,start,url:'',title:'New Tab'});
+  activeTab = tabs.length-1;
+  if(url) navigate(url); else renderTabs();
+}
+function navigate(raw){
+  const t = tabs[activeTab], u = normalize(raw); if(!u) return;
+  t.url = u; t.title = u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
+  t.frame.src = u; renderTabs();
+}
+function renderTabs(){
+  tabs.forEach((t,i)=>{ t.frame.classList.toggle('on', i===activeTab && !!t.url); t.start.classList.toggle('on', i===activeTab && !t.url); });
+  $('#tabs').innerHTML = tabs.map((t,i)=>`<div class="tab ${i===activeTab?'on':''}" data-i="${i}"><span class="t">${t.title}</span><b data-x="${i}">×</b></div>`).join('') + '<div class="newtab" id="plus">＋</div>';
+  $('#tabs').querySelectorAll('.tab').forEach(el=>el.onclick=e=>{ if(e.target.dataset.x!==undefined) return; activeTab=+el.dataset.i; renderTabs(); });
+  $('#tabs').querySelectorAll('[data-x]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); closeTab(+x.dataset.x); });
+  $('#plus').onclick = ()=>newTab();
+  const cur = tabs[activeTab];
+  $('#url').value = cur?.url || '';
+  $('#bOpen').href = cur?.url || '#';
+}
+function closeTab(i){
+  const t = tabs[i]; t.frame.remove(); t.start.remove(); tabs.splice(i,1);
+  if(!tabs.length) return newTab();
+  activeTab = Math.min(activeTab, tabs.length-1); renderTabs();
+}
+$('#url').addEventListener('keydown',e=>{ if(e.key==='Enter') navigate(e.target.value); });
+$('#bGo').onclick = ()=>navigate($('#url').value);
+$('#bHome').onclick = ()=>{ const t=tabs[activeTab]; t.url=''; t.title='New Tab'; t.frame.src='about:blank'; renderTabs(); };
+$('#bReload').onclick = ()=>{ const t=tabs[activeTab]; if(t.url){ t.frame.src='about:blank'; setTimeout(()=>t.frame.src=t.url,30); } };
+$('#bFull').onclick = ()=>toggleFull($('#browserBox'));
+$('#bOpen').onclick = e=>{ if(!tabs[activeTab].url){ e.preventDefault(); toast('Open a site first'); } };
+
+/* ============ INIT ============ */
+renderThemes();
+setTheme(store.get('st_theme','default'));
+renderChips();
+renderGames();
+newTab();
+</script>
+</body>
+</html>
